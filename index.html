@@ -3,49 +3,70 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<meta name="theme-color" content="#0e1116">
-<title>Kuralay Light Kumanda</title>
+<meta name="theme-color" content="#0f1e3d">
+<title>Kuralay Labs · Light Kumanda</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1080 1080'%3E%3Crect width='1080' height='1080' fill='%230f1e3d'/%3E%3Cg stroke='%23fff' stroke-width='75' stroke-linecap='round' stroke-linejoin='round' fill='none'%3E%3Cpath d='M340 266V813H740'/%3E%3Cpath d='M340 548L640 318'/%3E%3Cpath d='M340 548L605 697'/%3E%3C/g%3E%3Ccircle cx='672' cy='290' r='58' fill='%230f1e3d' stroke='%23fff' stroke-width='40'/%3E%3Ccircle cx='340' cy='548' r='100' fill='%230f1e3d'/%3E%3Ccircle cx='340' cy='548' r='66' fill='%23ff6b1a'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;800&display=swap" rel="stylesheet">
 <style>
-  :root{--bg:#0e1116;--card:#171b22;--line:#262c36;--txt:#e8ecf1;--mut:#8b95a3;--acc:#ffb020;--ok:#3ccf7a;--bad:#ff4d4f;--blue:#3d8bff}
+  :root{
+    --bg:#0a1630; --navy:#0f1e3d; --card:#13254a; --card2:#182d57; --line:#24396a;
+    --txt:#f4f6fb; --mut:#8fa1c4; --acc:#ff6b1a; --acc2:#ff8c47; --ok:#3ccf7a; --bad:#ff4d4f;
+  }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
-  main{max-width:420px;margin:0 auto;padding:16px 14px 28px;display:flex;flex-direction:column;gap:12px}
-  header{display:flex;align-items:center;justify-content:space-between}
-  h1{font-size:18px;margin:0}
-  h1 span{color:var(--acc)}
-  .dot{width:10px;height:10px;border-radius:50%;background:var(--bad);display:inline-block;margin-right:6px}
+  html,body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.4 Montserrat,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+  main{max-width:420px;margin:0 auto;padding:14px 14px 28px;display:flex;flex-direction:column;gap:12px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand svg{width:40px;height:40px;flex:none}
+  .word{line-height:1.05}
+  .word b{font-weight:800;letter-spacing:.5px;font-size:18px}
+  .word b span{font-weight:300;color:var(--acc);margin-left:5px}
+  .word small{display:block;color:var(--mut);font-size:10px;letter-spacing:2.5px;margin-top:3px}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--bad);display:inline-block;margin-right:6px}
   .dot.on{background:var(--ok)}
-  .conn{font-size:13px;color:var(--mut)}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
-  button{font:inherit;color:var(--txt);background:#222833;border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;touch-action:manipulation}
+  .conn{font-size:12px;color:var(--mut);white-space:nowrap}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+  button{font:inherit;color:var(--txt);background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;touch-action:manipulation}
   button:active{transform:scale(.97)}
   button:disabled{opacity:.4}
-  .primary{background:var(--acc);color:#111;border:none;font-weight:600;width:100%}
-  .stats{display:grid;grid-template-columns:1fr 1fr;text-align:center}
-  .stats b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
-  .stats small{color:var(--mut);font-size:12px}
+  .primary{background:var(--acc);color:#fff;border:none;font-weight:700;width:100%;letter-spacing:.5px}
+  .stats{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center}
+  .stats b{display:block;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+  .stats small{color:var(--mut);font-size:11px;letter-spacing:.5px}
   #joy{position:relative;width:260px;height:260px;margin:4px auto;border-radius:50%;
-       background:radial-gradient(circle,#1f2530 0,#141820 70%);border:1px solid var(--line);touch-action:none}
+       background:radial-gradient(circle,#1a3062 0,#0f1e3d 72%);border:1px solid var(--line);touch-action:none}
   #joy::before,#joy::after{content:"";position:absolute;background:var(--line)}
   #joy::before{left:50%;top:12%;bottom:12%;width:1px}
   #joy::after{top:50%;left:12%;right:12%;height:1px}
   .arr{position:absolute;color:var(--mut);font-size:14px;pointer-events:none}
   #knob{position:absolute;width:90px;height:90px;left:85px;top:85px;border-radius:50%;
-        background:radial-gradient(circle at 35% 30%,#ffd27a,var(--acc));box-shadow:0 6px 18px #0008;z-index:1;pointer-events:none}
-  .hint{color:var(--mut);font-size:12px;text-align:center;margin:8px 0 0}
+        background:radial-gradient(circle at 35% 30%,var(--acc2),var(--acc));
+        box-shadow:0 0 0 8px #0f1e3d,0 0 0 10px #ffffff22,0 8px 22px #0009;z-index:1;pointer-events:none}
+  .hint{color:var(--mut);font-size:11px;text-align:center;margin:10px 0 0}
   .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-  .seg button{font-weight:700;padding:16px 6px}
-  .seg button.sel{background:var(--acc);color:#111;border-color:var(--acc)}
+  .seg button{font-weight:700;padding:15px 6px;letter-spacing:.5px}
+  .seg button.sel{background:var(--acc);color:#fff;border-color:var(--acc)}
   .seg button.sel.strobe{animation:flash .5s steps(2) infinite}
-  @keyframes flash{0%{background:var(--bad);border-color:var(--bad);color:#fff}50%{background:var(--blue);border-color:var(--blue);color:#fff}}
+  @keyframes flash{0%{background:var(--acc);border-color:var(--acc);color:#fff}50%{background:#fff;border-color:#fff;color:var(--navy)}}
   .spd{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
   .spd button{padding:9px;font-size:13px}
   .spd button.sel{border-color:var(--acc);color:var(--acc)}
   .spd.hide{display:none}
-  label{color:var(--mut);font-size:13px;display:block;margin-bottom:8px}
+  .lbl{display:flex;justify-content:space-between;color:var(--mut);font-size:12px;letter-spacing:1px;margin-bottom:10px}
+  .lbl b{color:var(--txt);font-weight:600;letter-spacing:0}
+  .bri{margin-top:16px}
+  input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0}
+  input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--acc) var(--p,100%),var(--line) var(--p,100%))}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-9px;border-radius:50%;background:#fff;border:5px solid var(--acc);box-shadow:0 2px 8px #0008}
+  input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(--line)}
+  input[type=range]::-moz-range-progress{height:8px;border-radius:4px;background:var(--acc)}
+  input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:5px solid var(--acc)}
   .center{width:100%;margin-top:10px;color:var(--mut)}
-  .warn{background:#3a2a10;border-color:#6b4a12;color:#ffd58a}
+  .warn{background:#3a2410;border-color:#6b3f12;color:#ffc89a}
   .locked{opacity:.45;pointer-events:none}
+  footer{text-align:center;color:var(--mut);font-size:10px;letter-spacing:2px;margin-top:4px}
   #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000c;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .25s;pointer-events:none}
   #toast.show{opacity:1}
 </style>
@@ -53,7 +74,19 @@
 <body>
 <main>
   <header>
-    <h1>Kuralay <span>Light</span></h1>
+    <div class="brand">
+      <svg viewBox="230 190 600 700" aria-hidden="true">
+        <g stroke="#fff" stroke-width="75" stroke-linecap="round" stroke-linejoin="round" fill="none">
+          <path d="M340 266V813H740"/>
+          <path d="M340 548L640 318"/>
+          <path d="M340 548L605 697"/>
+        </g>
+        <circle cx="672" cy="290" r="58" fill="#0a1630" stroke="#fff" stroke-width="40"/>
+        <circle cx="340" cy="548" r="100" fill="#0a1630"/>
+        <circle cx="340" cy="548" r="66" fill="#ff6b1a"/>
+      </svg>
+      <div class="word"><b>KURALAY<span>LABS</span></b><small>LIGHT KUMANDA</small></div>
+    </div>
     <div class="conn"><i id="dot" class="dot"></i><span id="connTxt">Bağlı değil</span></div>
   </header>
 
@@ -62,12 +95,13 @@
     iPhone'da ücretsiz <b>Bluefy</b> tarayıcısını kullanın.
   </div>
 
-  <button id="btnConn" class="primary">Cihaza Bağlan</button>
+  <button id="btnConn" class="primary">CİHAZA BAĞLAN</button>
 
   <section id="panel" class="locked" style="display:flex;flex-direction:column;gap:12px">
     <div class="card stats">
-      <div><b id="sPan">--</b><small>Yatay °</small></div>
-      <div><b id="sTilt">--</b><small>Dikey °</small></div>
+      <div><b id="sPan">--</b><small>YATAY °</small></div>
+      <div><b id="sTilt">--</b><small>DİKEY °</small></div>
+      <div><b id="sBri">--</b><small>PARLAKLIK</small></div>
     </div>
 
     <div class="card">
@@ -83,7 +117,7 @@
     </div>
 
     <div class="card">
-      <label>LED</label>
+      <div class="lbl"><span>LED</span></div>
       <div class="seg" id="ledSeg">
         <button data-m="0">KAPALI</button>
         <button data-m="1">AÇIK</button>
@@ -94,8 +128,14 @@
         <button data-s="1">Orta</button>
         <button data-s="2">Hızlı</button>
       </div>
+      <div class="bri">
+        <div class="lbl"><span>PARLAKLIK</span><b id="briVal">100%</b></div>
+        <input id="bri" type="range" min="5" max="100" step="5" value="100" aria-label="Parlaklık">
+      </div>
     </div>
   </section>
+
+  <footer>3D TASARIM · ELEKTRONİK · ROBOTİK</footer>
 </main>
 <div id="toast"></div>
 
@@ -106,7 +146,7 @@ const STATUS = "7a6b0003-1f2e-4c3d-9b8a-4b55524c4159";
 
 const $ = id => document.getElementById(id);
 let device = null, cmdChr = null, connected = false;
-let ledMode = 0, strobeSpeed = 1;
+let ledMode = 0, strobeSpeed = 1, bri = 100;
 
 function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),1800); }
 if (!navigator.bluetooth) { $("unsupported").hidden = false; $("btnConn").disabled = true; }
@@ -154,16 +194,17 @@ function onDisconnect(){ connected=false; cmdChr=null; queue=[]; joyPending=null
 function setUI(){
   $("dot").classList.toggle("on", connected);
   $("connTxt").textContent = connected ? (device.name || "Bağlı") : "Bağlı değil";
-  $("btnConn").textContent = connected ? "Bağlantıyı Kes" : "Cihaza Bağlan";
+  $("btnConn").textContent = connected ? "BAĞLANTIYI KES" : "CİHAZA BAĞLAN";
   $("panel").classList.toggle("locked", !connected);
 }
 
-// ---- Durum (4 bayt): pan, tilt, led modu, cakar hizi
+// ---- Durum (5 bayt): pan, tilt, led modu, cakar hizi, parlaklik
 function onStatus(dv){
   if (dv.byteLength < 4) return;
   $("sPan").textContent = dv.getUint8(0);
   $("sTilt").textContent = dv.getUint8(1);
   ledMode = dv.getUint8(2); strobeSpeed = dv.getUint8(3);
+  if (dv.byteLength >= 5 && !briDragging) { bri = dv.getUint8(4); renderBri(); }
   renderLed();
 }
 
@@ -218,7 +259,23 @@ document.querySelectorAll("[data-m]").forEach(b => b.onclick = () => {
 document.querySelectorAll("[data-s]").forEach(b => b.onclick = () => {
   strobeSpeed = +b.dataset.s; renderLed(); send([2, ledMode, strobeSpeed]);
 });
-renderLed();
+
+// ---- Parlaklik
+let briDragging = false, briT = 0;
+function renderBri(){
+  const s = $("bri");
+  s.value = bri;
+  $("briVal").textContent = bri + "%";
+  $("sBri").textContent = bri;
+  s.style.setProperty("--p", ((bri - 5) / 95 * 100) + "%");
+}
+$("bri").addEventListener("input", e => {
+  briDragging = true; bri = +e.target.value; renderBri();
+  const now = Date.now(); if (now - briT > 100) { briT = now; send([4, bri]); }
+});
+$("bri").addEventListener("change", e => { briDragging = false; bri = +e.target.value; renderBri(); send([4, bri]); });
+
+renderLed(); renderBri();
 </script>
 </body>
 </html>
