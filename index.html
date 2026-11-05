@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0e1116">
+<title>Kuralay Light Kumanda</title>
+<style>
+  :root{--bg:#0e1116;--card:#171b22;--line:#262c36;--txt:#e8ecf1;--mut:#8b95a3;--acc:#ffb020;--ok:#3ccf7a;--bad:#ff4d4f;--blue:#3d8bff}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+  main{max-width:420px;margin:0 auto;padding:16px 14px 28px;display:flex;flex-direction:column;gap:12px}
+  header{display:flex;align-items:center;justify-content:space-between}
+  h1{font-size:18px;margin:0}
+  h1 span{color:var(--acc)}
+  .dot{width:10px;height:10px;border-radius:50%;background:var(--bad);display:inline-block;margin-right:6px}
+  .dot.on{background:var(--ok)}
+  .conn{font-size:13px;color:var(--mut)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+  button{font:inherit;color:var(--txt);background:#222833;border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;touch-action:manipulation}
+  button:active{transform:scale(.97)}
+  button:disabled{opacity:.4}
+  .primary{background:var(--acc);color:#111;border:none;font-weight:600;width:100%}
+  .stats{display:grid;grid-template-columns:1fr 1fr;text-align:center}
+  .stats b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+  .stats small{color:var(--mut);font-size:12px}
+  #joy{position:relative;width:260px;height:260px;margin:4px auto;border-radius:50%;
+       background:radial-gradient(circle,#1f2530 0,#141820 70%);border:1px solid var(--line);touch-action:none}
+  #joy::before,#joy::after{content:"";position:absolute;background:var(--line)}
+  #joy::before{left:50%;top:12%;bottom:12%;width:1px}
+  #joy::after{top:50%;left:12%;right:12%;height:1px}
+  .arr{position:absolute;color:var(--mut);font-size:14px;pointer-events:none}
+  #knob{position:absolute;width:90px;height:90px;left:85px;top:85px;border-radius:50%;
+        background:radial-gradient(circle at 35% 30%,#ffd27a,var(--acc));box-shadow:0 6px 18px #0008;z-index:1;pointer-events:none}
+  .hint{color:var(--mut);font-size:12px;text-align:center;margin:8px 0 0}
+  .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .seg button{font-weight:700;padding:16px 6px}
+  .seg button.sel{background:var(--acc);color:#111;border-color:var(--acc)}
+  .seg button.sel.strobe{animation:flash .5s steps(2) infinite}
+  @keyframes flash{0%{background:var(--bad);border-color:var(--bad);color:#fff}50%{background:var(--blue);border-color:var(--blue);color:#fff}}
+  .spd{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+  .spd button{padding:9px;font-size:13px}
+  .spd button.sel{border-color:var(--acc);color:var(--acc)}
+  .spd.hide{display:none}
+  label{color:var(--mut);font-size:13px;display:block;margin-bottom:8px}
+  .center{width:100%;margin-top:10px;color:var(--mut)}
+  .warn{background:#3a2a10;border-color:#6b4a12;color:#ffd58a}
+  .locked{opacity:.45;pointer-events:none}
+  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000c;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .25s;pointer-events:none}
+  #toast.show{opacity:1}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Kuralay <span>Light</span></h1>
+    <div class="conn"><i id="dot" class="dot"></i><span id="connTxt">Bağlı değil</span></div>
+  </header>
+
+  <div id="unsupported" class="card warn" hidden>
+    Bu tarayıcı Bluetooth desteklemiyor. Android'de <b>Chrome</b> ile açın.
+    iPhone'da ücretsiz <b>Bluefy</b> tarayıcısını kullanın.
+  </div>
+
+  <button id="btnConn" class="primary">Cihaza Bağlan</button>
+
+  <section id="panel" class="locked" style="display:flex;flex-direction:column;gap:12px">
+    <div class="card stats">
+      <div><b id="sPan">--</b><small>Yatay °</small></div>
+      <div><b id="sTilt">--</b><small>Dikey °</small></div>
+    </div>
+
+    <div class="card">
+      <div id="joy">
+        <span class="arr" style="left:50%;top:8px;transform:translateX(-50%)">▲</span>
+        <span class="arr" style="left:50%;bottom:8px;transform:translateX(-50%)">▼</span>
+        <span class="arr" style="left:10px;top:50%;transform:translateY(-50%)">◀</span>
+        <span class="arr" style="right:10px;top:50%;transform:translateY(-50%)">▶</span>
+        <div id="knob"></div>
+      </div>
+      <p class="hint">Sürükle: döner · Ne kadar çekersen o kadar hızlı · Bırak: durur</p>
+      <button id="btnCenter" class="center">Ortala</button>
+    </div>
+
+    <div class="card">
+      <label>LED</label>
+      <div class="seg" id="ledSeg">
+        <button data-m="0">KAPALI</button>
+        <button data-m="1">AÇIK</button>
+        <button data-m="2">ÇAKAR</button>
+      </div>
+      <div class="spd hide" id="spdSeg">
+        <button data-s="0">Yavaş</button>
+        <button data-s="1">Orta</button>
+        <button data-s="2">Hızlı</button>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="toast"></div>
+
+<script>
+const SVC    = "7a6b0001-1f2e-4c3d-9b8a-4b55524c4159";
+const CMD    = "7a6b0002-1f2e-4c3d-9b8a-4b55524c4159";
+const STATUS = "7a6b0003-1f2e-4c3d-9b8a-4b55524c4159";
+
+const $ = id => document.getElementById(id);
+let device = null, cmdChr = null, connected = false;
+let ledMode = 0, strobeSpeed = 1;
+
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),1800); }
+if (!navigator.bluetooth) { $("unsupported").hidden = false; $("btnConn").disabled = true; }
+
+// ---- Yazma kuyrugu: GATT islemleri ust uste binmesin, joystick'te sadece en son deger gitsin
+let queue = [], busy = false, joyPending = null;
+function send(bytes){ queue.push(Uint8Array.from(bytes)); pump(); }
+function sendJoy(x,y){ joyPending = Uint8Array.from([1, x & 255, y & 255]); pump(); }
+async function pump(){
+  if (busy || !cmdChr) return;
+  const pkt = queue.length ? queue.shift() : joyPending;
+  if (!pkt) return;
+  if (pkt === joyPending) joyPending = null;
+  busy = true;
+  try {
+    if (pkt[0] === 1 && cmdChr.writeValueWithoutResponse) await cmdChr.writeValueWithoutResponse(pkt);
+    else if (cmdChr.writeValueWithResponse) await cmdChr.writeValueWithResponse(pkt);
+    else await cmdChr.writeValue(pkt);
+  } catch(e) { console.warn("yazma hatasi", e); }
+  busy = false;
+  if (queue.length || joyPending) pump();
+}
+
+// ---- Baglanti
+$("btnConn").onclick = async () => {
+  if (connected) { device.gatt.disconnect(); return; }
+  try {
+    device = await navigator.bluetooth.requestDevice({ filters:[{ services:[SVC] }] });
+    device.addEventListener("gattserverdisconnected", onDisconnect);
+    $("connTxt").textContent = "Bağlanıyor…";
+    const server = await device.gatt.connect();
+    const svc = await server.getPrimaryService(SVC);
+    cmdChr = await svc.getCharacteristic(CMD);
+    const stChr = await svc.getCharacteristic(STATUS);
+    await stChr.startNotifications();
+    stChr.addEventListener("characteristicvaluechanged", e => onStatus(e.target.value));
+    connected = true; setUI();
+    toast("Bağlandı: " + (device.name || "cihaz"));
+  } catch(e) {
+    if (e.name !== "NotFoundError") toast("Bağlanamadı: " + e.message);
+    setUI();
+  }
+};
+function onDisconnect(){ connected=false; cmdChr=null; queue=[]; joyPending=null; busy=false; joyEnd(); setUI(); toast("Bağlantı koptu"); }
+function setUI(){
+  $("dot").classList.toggle("on", connected);
+  $("connTxt").textContent = connected ? (device.name || "Bağlı") : "Bağlı değil";
+  $("btnConn").textContent = connected ? "Bağlantıyı Kes" : "Cihaza Bağlan";
+  $("panel").classList.toggle("locked", !connected);
+}
+
+// ---- Durum (4 bayt): pan, tilt, led modu, cakar hizi
+function onStatus(dv){
+  if (dv.byteLength < 4) return;
+  $("sPan").textContent = dv.getUint8(0);
+  $("sTilt").textContent = dv.getUint8(1);
+  ledMode = dv.getUint8(2); strobeSpeed = dv.getUint8(3);
+  renderLed();
+}
+
+// ---- Joystick
+const joy = $("joy"), knob = $("knob");
+let joyActive = false, jx = 0, jy = 0, joyTimer = null;
+function setKnob(dx,dy){ knob.style.transform = "translate(" + dx + "px," + dy + "px)"; }
+function joyMove(e){
+  const r = joy.getBoundingClientRect();
+  const R = r.width / 2, MAXR = R - 45;
+  let dx = e.clientX - (r.left + R), dy = e.clientY - (r.top + R);
+  const d = Math.hypot(dx,dy);
+  if (d > MAXR) { dx = dx*MAXR/d; dy = dy*MAXR/d; }
+  setKnob(dx,dy);
+  let x = Math.round(dx/MAXR*100), y = Math.round(-dy/MAXR*100);   // yukari = pozitif
+  if (Math.abs(x) < 8) x = 0;                                        // olu bolge
+  if (Math.abs(y) < 8) y = 0;
+  jx = x; jy = y;
+}
+joy.addEventListener("pointerdown", e => {
+  if (!connected) return;
+  joy.setPointerCapture(e.pointerId); joyActive = true; joyMove(e);
+  sendJoy(jx,jy);
+  joyTimer = setInterval(() => sendJoy(jx,jy), 60);   // cihaz 300 ms'de durur, 60 ms'de bir yenile
+});
+joy.addEventListener("pointermove", e => { if (joyActive) joyMove(e); });
+function joyEnd(){
+  if (!joyActive) return;
+  joyActive = false; clearInterval(joyTimer); jx = jy = 0; setKnob(0,0);
+  sendJoy(0,0); setTimeout(() => sendJoy(0,0), 80);
+}
+joy.addEventListener("pointerup", joyEnd);
+joy.addEventListener("pointercancel", joyEnd);
+joy.addEventListener("lostpointercapture", joyEnd);
+
+$("btnCenter").onclick = () => send([3]);
+
+// ---- LED: kapali / acik / cakar + cakar hizi
+function renderLed(){
+  document.querySelectorAll("[data-m]").forEach(b => {
+    const m = +b.dataset.m;
+    b.classList.toggle("sel", m === ledMode);
+    b.classList.toggle("strobe", m === 2);
+  });
+  document.querySelectorAll("[data-s]").forEach(b => b.classList.toggle("sel", +b.dataset.s === strobeSpeed));
+  $("spdSeg").classList.toggle("hide", ledMode !== 2);
+}
+document.querySelectorAll("[data-m]").forEach(b => b.onclick = () => {
+  ledMode = +b.dataset.m; renderLed(); send([2, ledMode, strobeSpeed]);
+  if (navigator.vibrate) navigator.vibrate(20);
+});
+document.querySelectorAll("[data-s]").forEach(b => b.onclick = () => {
+  strobeSpeed = +b.dataset.s; renderLed(); send([2, ledMode, strobeSpeed]);
+});
+renderLed();
+</script>
+</body>
+</html>
