@@ -139,7 +139,7 @@
     </div>
   </section>
 
-  <footer>3D TASARIM · ELEKTRONİK · ROBOTİK</footer>
+  <footer>3D TASARIM · ELEKTRONİK · ROBOTİK · v7</footer>
 </main>
 <div id="toast"></div>
 
@@ -219,7 +219,7 @@ const joy = $("joy"), knob = $("knob");
 let joyActive = false, jx = 0, jy = 0, joyTimer = null;
 
 // ---- Dikey alt sinir (sayfa tarafi): mekanizma 35 derecenin altinda carpiyor
-const TILT_LIMIT = 35, TILT_MARGIN = 1, LAG_S = 0.15, MAX_DPS = 90;
+const TILT_LIMIT = 35, TILT_MARGIN = 0, LAG_S = 0.15, MAX_DPS = 90;
 let tiltEst = null, estT = 0, lastY = 0, moveT = 0;
 function clampY(y){
   const now = performance.now();
