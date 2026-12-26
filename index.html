@@ -219,7 +219,7 @@ function joyMove(e){
   const d = Math.hypot(dx,dy);
   if (d > MAXR) { dx = dx*MAXR/d; dy = dy*MAXR/d; }
   setKnob(dx,dy);
-  let x = Math.round(dx/MAXR*100), y = Math.round(-dy/MAXR*100);   // yukari = pozitif
+  let x = Math.round(-dx/MAXR*100), y = Math.round(-dy/MAXR*100);   // sag/sol ters cevrildi, yukari = pozitif
   if (Math.abs(x) < 8) x = 0;                                        // olu bolge
   if (Math.abs(y) < 8) y = 0;
   jx = x; jy = y;
