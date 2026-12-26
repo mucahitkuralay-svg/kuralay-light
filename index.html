@@ -93,7 +93,7 @@
   .sos svg{width:30px;height:30px;flex:none}
   .sos .st{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}
   .sos b{font-size:22px;font-weight:800;letter-spacing:6px}
-  .sos small{font-size:10px;font-weight:600;letter-spacing:2px;opacity:.85;margin-top:3px}
+  .sos small{font-size:10px;font-weight:700;letter-spacing:2px;margin-top:4px}
   .sos.on{color:#fff;border-color:#ff3b44;background:#8f1219;box-shadow:0 0 0 3px #e5252f33}
   .sos.on.lit{background:#ff2d38;box-shadow:0 0 0 5px #ff3b4455,0 0 34px #ff2d38cc}
 </style>
@@ -171,7 +171,7 @@
       </div>
       <button id="btnSos" class="sos">
         <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3L30 28H2Z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M16 12v8" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><circle cx="16" cy="24" r="1.8" fill="currentColor"/></svg>
-        <span class="st"><b>SOS</b><small id="sosSub">· · · — — — · · ·</small></span>
+        <span class="st"><b>SOS</b><small id="sosSub">ACİL DURUM SİNYALİ</small></span>
       </button>
     </div>
   </section>
@@ -202,7 +202,7 @@ const TXT = {
     unsup:"Bu tarayıcı Bluetooth desteklemiyor. Android'de <b>Chrome</b> ile açın. iPhone'da ücretsiz <b>Bluefy</b> tarayıcısını kullanın.",
     tConn:"Bağlandı: ", tFail:"Bağlanamadı: ", tLost:"Bağlantı koptu", tSaved:"Konum {n} kaydedildi",
     tEmpty:"Konum {n} boş. Önce KAYDET'e basın", tGo:"Konum {n}'e gidiliyor…", tArr:"Konum {n} ✓", tWait:"Cihazdan konum bekleniyor…",
-    sosIdle:"· · · — — — · · ·", sosOn:"AKTİF · DURDURMAK İÇİN DOKUN", tSos:"SOS sinyali başladı. Ekranı açık tutun", tSosOff:"SOS durduruldu"
+    sosIdle:"ACİL DURUM SİNYALİ", sosOn:"AKTİF · DURDURMAK İÇİN DOKUN", tSos:"SOS sinyali başladı. Ekranı açık tutun", tSosOff:"SOS durduruldu"
   },
   en: {
     sub:"LIGHT CONTROL", pan:"PAN °", tilt:"TILT °", bri:"BRIGHTNESS", left:"LEFT", right:"RIGHT",
@@ -215,7 +215,7 @@ const TXT = {
     unsup:"This browser does not support Bluetooth. On Android use <b>Chrome</b>. On iPhone use the free <b>Bluefy</b> browser.",
     tConn:"Connected: ", tFail:"Connection failed: ", tLost:"Connection lost", tSaved:"Position {n} saved",
     tEmpty:"Slot {n} is empty. Tap SAVE first", tGo:"Moving to position {n}…", tArr:"Position {n} ✓", tWait:"Waiting for position from device…",
-    sosIdle:"· · · — — — · · ·", sosOn:"ACTIVE · TAP TO STOP", tSos:"SOS signal started. Keep the screen on", tSosOff:"SOS stopped"
+    sosIdle:"EMERGENCY SIGNAL", sosOn:"ACTIVE · TAP TO STOP", tSos:"SOS signal started. Keep the screen on", tSosOff:"SOS stopped"
   }
 };
 function store(k, v){ try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch(e) { return null; } }
