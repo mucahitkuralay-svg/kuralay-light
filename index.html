@@ -207,6 +207,8 @@ function onStatus(dv){
   if (dv.byteLength < 4) return;
   $("sPan").textContent = dv.getUint8(0);
   $("sTilt").textContent = dv.getUint8(1);
+  const tv = dv.getUint8(1);   // durdugunda cihazdaki degeri al, hareket halinde guvenli olani (kucugu) kullan
+  tiltEst = (tiltEst === null || performance.now() - moveT > 600) ? tv : Math.min(tiltEst, tv);
   ledMode = dv.getUint8(2); strobeSpeed = dv.getUint8(3);
   if (dv.byteLength >= 5 && !briDragging) { bri = dv.getUint8(4); renderBri(); }
   renderLed();
@@ -215,6 +217,29 @@ function onStatus(dv){
 // ---- Joystick
 const joy = $("joy"), knob = $("knob");
 let joyActive = false, jx = 0, jy = 0, joyTimer = null;
+
+// ---- Dikey alt sinir (sayfa tarafi): mekanizma 35 derecenin altinda carpiyor
+const TILT_LIMIT = 35, TILT_MARGIN = 1, LAG_S = 0.15, MAX_DPS = 90;
+let tiltEst = null, estT = 0, lastY = 0, moveT = 0;
+function clampY(y){
+  const now = performance.now();
+  if (tiltEst !== null) {
+    const k = lastY / 100;
+    tiltEst += Math.sign(k) * k * k * MAX_DPS * (now - estT) / 1000;   // cihazdaki hareketi tahmin et
+  }
+  estT = now;
+  if (y < 0 && tiltEst !== null) {
+    const dist = tiltEst - (TILT_LIMIT + TILT_MARGIN);
+    if (dist <= 0) y = 0;
+    else {
+      const ymax = Math.floor(100 * Math.sqrt(Math.min(1, dist / LAG_S / MAX_DPS)));  // sinira yaklastikca yavasla
+      y = -Math.min(-y, ymax);
+    }
+  }
+  if (y) moveT = now;
+  lastY = y;
+  return y;
+}
 function setKnob(dx,dy){ knob.style.transform = "translate(" + dx + "px," + dy + "px)"; }
 function joyMove(e){
   const r = joy.getBoundingClientRect();
@@ -231,13 +256,13 @@ function joyMove(e){
 joy.addEventListener("pointerdown", e => {
   if (!connected) return;
   joy.setPointerCapture(e.pointerId); joyActive = true; joyMove(e);
-  sendJoy(jx,jy);
-  joyTimer = setInterval(() => sendJoy(jx,jy), 60);   // cihaz 300 ms'de durur, 60 ms'de bir yenile
+  sendJoy(jx, clampY(jy));
+  joyTimer = setInterval(() => sendJoy(jx, clampY(jy)), 60);   // cihaz 300 ms'de durur, 60 ms'de bir yenile
 });
 joy.addEventListener("pointermove", e => { if (joyActive) joyMove(e); });
 function joyEnd(){
   if (!joyActive) return;
-  joyActive = false; clearInterval(joyTimer); jx = jy = 0; setKnob(0,0);
+  joyActive = false; clearInterval(joyTimer); jx = jy = 0; lastY = 0; setKnob(0,0);
   sendJoy(0,0); setTimeout(() => sendJoy(0,0), 80);
 }
 joy.addEventListener("pointerup", joyEnd);
