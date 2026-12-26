@@ -88,6 +88,14 @@
   .pos button.going{border-color:var(--acc);box-shadow:0 0 0 3px #ff6b1a40}
   .saving .pos button{border-color:var(--acc);animation:pulse 1.1s ease-in-out infinite}
   @keyframes pulse{50%{background:#ff6b1a2e}}
+  .sos{width:100%;margin-top:16px;display:flex;align-items:center;justify-content:center;gap:14px;padding:13px 14px;border-radius:14px;
+       background:linear-gradient(180deg,#3b0f16,#25090e);border:1.5px solid #e5252f;color:#ff5a60;transition:background .08s,box-shadow .08s}
+  .sos svg{width:30px;height:30px;flex:none}
+  .sos .st{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}
+  .sos b{font-size:22px;font-weight:800;letter-spacing:6px}
+  .sos small{font-size:10px;font-weight:600;letter-spacing:2px;opacity:.85;margin-top:3px}
+  .sos.on{color:#fff;border-color:#ff3b44;background:#8f1219;box-shadow:0 0 0 3px #e5252f33}
+  .sos.on.lit{background:#ff2d38;box-shadow:0 0 0 5px #ff3b4455,0 0 34px #ff2d38cc}
 </style>
 </head>
 <body>
@@ -161,10 +169,14 @@
         <div class="lbl"><span data-t="bri">PARLAKLIK</span><b id="briVal">100%</b></div>
         <input id="bri" type="range" min="5" max="100" step="5" value="100" aria-label="Brightness">
       </div>
+      <button id="btnSos" class="sos">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3L30 28H2Z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M16 12v8" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><circle cx="16" cy="24" r="1.8" fill="currentColor"/></svg>
+        <span class="st"><b>SOS</b><small id="sosSub">· · · — — — · · ·</small></span>
+      </button>
     </div>
   </section>
 
-  <footer><span data-t="foot">3D TASARIM · ELEKTRONİK · ROBOTİK</span> · v8</footer>
+  <footer><span data-t="foot">3D TASARIM · ELEKTRONİK · ROBOTİK</span> · v9</footer>
 </main>
 <div id="toast"></div>
 
@@ -189,7 +201,8 @@ const TXT = {
     connect:"CİHAZA BAĞLAN", disconnect:"BAĞLANTIYI KES", notConn:"Bağlı değil", connecting:"Bağlanıyor…", conn:"Bağlı",
     unsup:"Bu tarayıcı Bluetooth desteklemiyor. Android'de <b>Chrome</b> ile açın. iPhone'da ücretsiz <b>Bluefy</b> tarayıcısını kullanın.",
     tConn:"Bağlandı: ", tFail:"Bağlanamadı: ", tLost:"Bağlantı koptu", tSaved:"Konum {n} kaydedildi",
-    tEmpty:"Konum {n} boş. Önce KAYDET'e basın", tGo:"Konum {n}'e gidiliyor…", tArr:"Konum {n} ✓", tWait:"Cihazdan konum bekleniyor…"
+    tEmpty:"Konum {n} boş. Önce KAYDET'e basın", tGo:"Konum {n}'e gidiliyor…", tArr:"Konum {n} ✓", tWait:"Cihazdan konum bekleniyor…",
+    sosIdle:"· · · — — — · · ·", sosOn:"AKTİF · DURDURMAK İÇİN DOKUN", tSos:"SOS sinyali başladı. Ekranı açık tutun", tSosOff:"SOS durduruldu"
   },
   en: {
     sub:"LIGHT CONTROL", pan:"PAN °", tilt:"TILT °", bri:"BRIGHTNESS", left:"LEFT", right:"RIGHT",
@@ -201,7 +214,8 @@ const TXT = {
     connect:"CONNECT DEVICE", disconnect:"DISCONNECT", notConn:"Not connected", connecting:"Connecting…", conn:"Connected",
     unsup:"This browser does not support Bluetooth. On Android use <b>Chrome</b>. On iPhone use the free <b>Bluefy</b> browser.",
     tConn:"Connected: ", tFail:"Connection failed: ", tLost:"Connection lost", tSaved:"Position {n} saved",
-    tEmpty:"Slot {n} is empty. Tap SAVE first", tGo:"Moving to position {n}…", tArr:"Position {n} ✓", tWait:"Waiting for position from device…"
+    tEmpty:"Slot {n} is empty. Tap SAVE first", tGo:"Moving to position {n}…", tArr:"Position {n} ✓", tWait:"Waiting for position from device…",
+    sosIdle:"· · · — — — · · ·", sosOn:"ACTIVE · TAP TO STOP", tSos:"SOS signal started. Keep the screen on", tSosOff:"SOS stopped"
   }
 };
 function store(k, v){ try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch(e) { return null; } }
@@ -213,7 +227,7 @@ function applyLang(){
   document.querySelectorAll("[data-t]").forEach(el => { el.textContent = T(el.dataset.t); });
   document.querySelectorAll("[data-th]").forEach(el => { el.innerHTML = T(el.dataset.th); });
   document.querySelectorAll("[data-lang]").forEach(b => b.classList.toggle("sel", b.dataset.lang === lang));
-  setUI(); renderSlots();
+  setUI(); renderSlots(); renderSos();
 }
 document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => { lang = b.dataset.lang; store("kl_lang", lang); applyLang(); });
 
@@ -261,7 +275,7 @@ $("btnConn").onclick = async () => {
 };
 function onDisconnect(){
   connected=false; cmdChr=null; queue=[]; joyPending=null; busy=false;
-  cancelGoto(); joyEnd(); panEst = tiltEst = null; setSaveMode(false); setUI(); toast(T("tLost"));
+  stopSos(false); cancelGoto(); joyEnd(); panEst = tiltEst = null; setSaveMode(false); setUI(); toast(T("tLost"));
 }
 function setUI(){
   $("dot").classList.toggle("on", connected);
@@ -314,6 +328,7 @@ function onStatus(dv){
   $("sTilt").textContent = tv;
   if (panEst === null || performance.now() - moveT > 600) { integrate(); panEst = pv; tiltEst = tv; }
   else if (lastY < 0) tiltEst = Math.min(tiltEst, tv);   // asagi inerken guvenli olani (kucugu) kullan
+  if (sos) return;   // SOS sirasinda LED durumunu sayfa yonetiyor
   ledMode = dv.getUint8(2); strobeSpeed = dv.getUint8(3);
   if (dv.byteLength >= 5 && !briDragging) { bri = dv.getUint8(4); renderBri(); }
   renderLed();
@@ -430,18 +445,62 @@ function cancelGoto(){
 function renderLed(){
   document.querySelectorAll("[data-m]").forEach(b => {
     const m = +b.dataset.m;
-    b.classList.toggle("sel", m === ledMode);
+    b.classList.toggle("sel", !sos && m === ledMode);
     b.classList.toggle("strobe", m === 2);
   });
   document.querySelectorAll("[data-s]").forEach(b => b.classList.toggle("sel", +b.dataset.s === strobeSpeed));
   $("spdSeg").classList.toggle("hide", ledMode !== 2);
 }
 document.querySelectorAll("[data-m]").forEach(b => b.onclick = () => {
+  stopSos(false);
   ledMode = +b.dataset.m; renderLed(); send([2, ledMode, strobeSpeed]);
   if (navigator.vibrate) navigator.vibrate(20);
 });
 document.querySelectorAll("[data-s]").forEach(b => b.onclick = () => {
   strobeSpeed = +b.dataset.s; renderLed(); send([2, ledMode, strobeSpeed]);
+});
+
+// ---- SOS: mors kodu  . . .  - - -  . . .  (nokta 200 ms, cizgi 600 ms), tam parlaklik
+const SOS_SEQ = [[1,200],[0,200],[1,200],[0,200],[1,200],[0,600],
+                 [1,600],[0,200],[1,600],[0,200],[1,600],[0,600],
+                 [1,200],[0,200],[1,200],[0,200],[1,200],[0,1400]];
+let sos = null, wakeLock = null;
+function renderSos(){
+  $("btnSos").classList.toggle("on", !!sos);
+  if (!sos) $("btnSos").classList.remove("lit");
+  $("sosSub").textContent = sos ? T("sosOn") : T("sosIdle");
+}
+function sosStep(){
+  if (!sos) return;
+  const st = SOS_SEQ[sos.i];
+  send([2, st[0], strobeSpeed]);
+  $("btnSos").classList.toggle("lit", st[0] === 1);
+  sos.i = (sos.i + 1) % SOS_SEQ.length;
+  sos.timer = setTimeout(sosStep, st[1]);
+}
+async function startSos(){
+  if (!connected || sos) return;
+  sos = { i: 0, timer: null, prevMode: ledMode, prevBri: bri };
+  send([4, 100]);
+  try { if (navigator.wakeLock) wakeLock = await navigator.wakeLock.request("screen"); } catch(e) {}
+  if (navigator.vibrate) navigator.vibrate([100, 60, 100, 60, 100]);
+  renderSos(); renderLed(); sosStep();
+  toast(T("tSos"));
+}
+function stopSos(restore){
+  if (!sos) return;
+  clearTimeout(sos.timer);
+  const prev = sos; sos = null;
+  if (connected && restore) { ledMode = prev.prevMode; send([2, ledMode, strobeSpeed]); }
+  if (connected) { bri = prev.prevBri; send([4, bri]); renderBri(); }
+  try { if (wakeLock) wakeLock.release(); } catch(e) {}
+  wakeLock = null;
+  renderSos(); renderLed();
+  if (restore) toast(T("tSosOff"));
+}
+$("btnSos").onclick = () => { if (sos) stopSos(true); else startSos(); };
+document.addEventListener("visibilitychange", async () => {
+  if (sos && document.visibilityState === "visible" && navigator.wakeLock) { try { wakeLock = await navigator.wakeLock.request("screen"); } catch(e) {} }
 });
 
 // ---- Parlaklik
@@ -454,7 +513,7 @@ function renderBri(){
   s.style.setProperty("--p", ((bri - 5) / 95 * 100) + "%");
 }
 $("bri").addEventListener("input", e => {
-  briDragging = true; bri = +e.target.value; renderBri();
+  briDragging = true; bri = +e.target.value; renderBri(); if (sos) sos.prevBri = bri;
   const now = Date.now(); if (now - briT > 100) { briT = now; send([4, bri]); }
 });
 $("bri").addEventListener("change", e => { briDragging = false; bri = +e.target.value; renderBri(); send([4, bri]); });
