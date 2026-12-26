@@ -313,7 +313,7 @@ function onStatus(dv){
   $("sPan").textContent = pv;
   $("sTilt").textContent = tv;
   if (panEst === null || performance.now() - moveT > 600) { integrate(); panEst = pv; tiltEst = tv; }
-  else tiltEst = Math.min(tiltEst, tv);   // hareket halinde guvenli olani (kucugu) kullan
+  else if (lastY < 0) tiltEst = Math.min(tiltEst, tv);   // asagi inerken guvenli olani (kucugu) kullan
   ledMode = dv.getUint8(2); strobeSpeed = dv.getUint8(3);
   if (dv.byteLength >= 5 && !briDragging) { bri = dv.getUint8(4); renderBri(); }
   renderLed();
@@ -416,7 +416,7 @@ function goStep(){
 function goCheck(){
   if (!go || go.timer) return;
   const e = Math.max(Math.abs(go.p - panEst), Math.abs(go.t - tiltEst));
-  if (e > 1.5 && ++go.tries < 3) { go.timer = setInterval(goStep, 60); return; }
+  if (e > 1 && ++go.tries < 4) { go.timer = setInterval(goStep, 60); return; }
   toast(T("tArr").replace("{n}", go.i + 1));
   go = null; renderSlots();
 }
