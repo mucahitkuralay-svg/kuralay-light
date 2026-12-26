@@ -73,6 +73,21 @@
   footer{text-align:center;color:var(--mut);font-size:10px;letter-spacing:2px;margin-top:4px}
   #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000c;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .25s;pointer-events:none}
   #toast.show{opacity:1}
+  .hr{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+  .lang{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .lang button{padding:4px 9px;font-size:10px;font-weight:700;letter-spacing:1px;border:none;border-radius:0;background:transparent;color:var(--mut)}
+  .lang button.sel{background:var(--acc);color:#fff}
+  .lbl .mini{padding:5px 11px;font-size:10px;font-weight:700;letter-spacing:1.5px;border-radius:8px;color:var(--acc);border-color:var(--acc);background:transparent}
+  .lbl .mini.on{background:var(--acc);color:#fff}
+  .lbl:has(.mini){align-items:center}
+  .pos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .pos button{padding:12px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:5px}
+  .pos b{font-size:22px;font-weight:800;line-height:1;color:var(--acc)}
+  .pos small{font-size:10px;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .pos button.empty b{color:var(--line)}
+  .pos button.going{border-color:var(--acc);box-shadow:0 0 0 3px #ff6b1a40}
+  .saving .pos button{border-color:var(--acc);animation:pulse 1.1s ease-in-out infinite}
+  @keyframes pulse{50%{background:#ff6b1a2e}}
 </style>
 </head>
 <body>
@@ -89,57 +104,67 @@
         <circle cx="340" cy="548" r="100" fill="#0a1630"/>
         <circle cx="340" cy="548" r="66" fill="#ff6b1a"/>
       </svg>
-      <div class="word"><b>KURALAY<span>LABS</span></b><small>LIGHT KUMANDA</small></div>
+      <div class="word"><b>KURALAY<span>LABS</span></b><small data-t="sub">LIGHT KUMANDA</small></div>
     </div>
-    <div class="conn"><i id="dot" class="dot"></i><span id="connTxt">Bağlı değil</span></div>
+    <div class="hr">
+      <div class="lang"><button data-lang="tr">TR</button><button data-lang="en">EN</button></div>
+      <div class="conn"><i id="dot" class="dot"></i><span id="connTxt">Bağlı değil</span></div>
+    </div>
   </header>
 
-  <div id="unsupported" class="card warn" hidden>
-    Bu tarayıcı Bluetooth desteklemiyor. Android'de <b>Chrome</b> ile açın.
-    iPhone'da ücretsiz <b>Bluefy</b> tarayıcısını kullanın.
-  </div>
+  <div id="unsupported" class="card warn" hidden data-th="unsup"></div>
 
   <button id="btnConn" class="primary">CİHAZA BAĞLAN</button>
 
   <section id="panel" class="locked" style="display:flex;flex-direction:column;gap:12px">
     <div class="card stats">
-      <div><b id="sPan">--</b><small>YATAY °</small></div>
-      <div><b id="sTilt">--</b><small>DİKEY °</small></div>
-      <div><b id="sBri">--</b><small>PARLAKLIK</small></div>
+      <div><b id="sPan">--</b><small data-t="pan">YATAY °</small></div>
+      <div><b id="sTilt">--</b><small data-t="tilt">DİKEY °</small></div>
+      <div><b id="sBri">--</b><small data-t="bri">PARLAKLIK</small></div>
     </div>
 
     <div class="card">
       <div id="joy">
         <span class="arr" style="left:50%;top:8px;transform:translateX(-50%)">▲</span>
         <span class="arr" style="left:50%;bottom:8px;transform:translateX(-50%)">▼</span>
-        <span class="side l"><i>◀</i><small>SOL</small></span>
-        <span class="side r"><i>▶</i><small>SAĞ</small></span>
+        <span class="side l"><i>◀</i><small data-t="left">SOL</small></span>
+        <span class="side r"><i>▶</i><small data-t="right">SAĞ</small></span>
         <div id="knob"></div>
       </div>
-      <p class="hint">Sürükle: döner · Ne kadar çekersen o kadar hızlı · Bırak: durur</p>
-      <button id="btnCenter" class="center">Ortala</button>
+      <p class="hint" data-t="hint">Sürükle: döner · Ne kadar çekersen o kadar hızlı · Bırak: durur</p>
+      <button id="btnCenter" class="center" data-t="center">Ortala</button>
+    </div>
+
+    <div class="card" id="posCard">
+      <div class="lbl"><span data-t="pos">KAYITLI KONUMLAR</span><button id="btnSave" class="mini">KAYDET</button></div>
+      <div class="pos">
+        <button data-p="0"><b>1</b><small>-</small></button>
+        <button data-p="1"><b>2</b><small>-</small></button>
+        <button data-p="2"><b>3</b><small>-</small></button>
+      </div>
+      <p class="hint" id="posHint">-</p>
     </div>
 
     <div class="card">
       <div class="lbl"><span>LED</span></div>
       <div class="seg" id="ledSeg">
-        <button data-m="0">KAPALI</button>
-        <button data-m="1">AÇIK</button>
-        <button data-m="2">ÇAKAR</button>
+        <button data-m="0" data-t="off">KAPALI</button>
+        <button data-m="1" data-t="on">AÇIK</button>
+        <button data-m="2" data-t="strobe">ÇAKAR</button>
       </div>
       <div class="spd hide" id="spdSeg">
-        <button data-s="0">Yavaş</button>
-        <button data-s="1">Orta</button>
-        <button data-s="2">Hızlı</button>
+        <button data-s="0" data-t="slow">Yavaş</button>
+        <button data-s="1" data-t="mid">Orta</button>
+        <button data-s="2" data-t="fast">Hızlı</button>
       </div>
       <div class="bri">
-        <div class="lbl"><span>PARLAKLIK</span><b id="briVal">100%</b></div>
-        <input id="bri" type="range" min="5" max="100" step="5" value="100" aria-label="Parlaklık">
+        <div class="lbl"><span data-t="bri">PARLAKLIK</span><b id="briVal">100%</b></div>
+        <input id="bri" type="range" min="5" max="100" step="5" value="100" aria-label="Brightness">
       </div>
     </div>
   </section>
 
-  <footer>3D TASARIM · ELEKTRONİK · ROBOTİK · v7</footer>
+  <footer><span data-t="foot">3D TASARIM · ELEKTRONİK · ROBOTİK</span> · v8</footer>
 </main>
 <div id="toast"></div>
 
@@ -151,6 +176,46 @@ const STATUS = "7a6b0003-1f2e-4c3d-9b8a-4b55524c4159";
 const $ = id => document.getElementById(id);
 let device = null, cmdChr = null, connected = false;
 let ledMode = 0, strobeSpeed = 1, bri = 100;
+
+// ---- Dil (TR / EN)
+const TXT = {
+  tr: {
+    sub:"LIGHT KUMANDA", pan:"YATAY °", tilt:"DİKEY °", bri:"PARLAKLIK", left:"SOL", right:"SAĞ",
+    hint:"Sürükle: döner · Ne kadar çekersen o kadar hızlı · Bırak: durur", center:"Ortala",
+    off:"KAPALI", on:"AÇIK", strobe:"ÇAKAR", slow:"Yavaş", mid:"Orta", fast:"Hızlı",
+    foot:"3D TASARIM · ELEKTRONİK · ROBOTİK", pos:"KAYITLI KONUMLAR", save:"KAYDET", pick:"NUMARA SEÇ",
+    posHint:"Dokun: kayıtlı konuma git · KAYDET: şu anki konumu bir numaraya kaydet",
+    posHintSave:"Şu anki konumu hangi numaraya kaydedelim?", empty:"Boş", pp:"Y", tp:"D",
+    connect:"CİHAZA BAĞLAN", disconnect:"BAĞLANTIYI KES", notConn:"Bağlı değil", connecting:"Bağlanıyor…", conn:"Bağlı",
+    unsup:"Bu tarayıcı Bluetooth desteklemiyor. Android'de <b>Chrome</b> ile açın. iPhone'da ücretsiz <b>Bluefy</b> tarayıcısını kullanın.",
+    tConn:"Bağlandı: ", tFail:"Bağlanamadı: ", tLost:"Bağlantı koptu", tSaved:"Konum {n} kaydedildi",
+    tEmpty:"Konum {n} boş. Önce KAYDET'e basın", tGo:"Konum {n}'e gidiliyor…", tArr:"Konum {n} ✓", tWait:"Cihazdan konum bekleniyor…"
+  },
+  en: {
+    sub:"LIGHT CONTROL", pan:"PAN °", tilt:"TILT °", bri:"BRIGHTNESS", left:"LEFT", right:"RIGHT",
+    hint:"Drag to rotate · Pull further for more speed · Release to stop", center:"Center",
+    off:"OFF", on:"ON", strobe:"STROBE", slow:"Slow", mid:"Medium", fast:"Fast",
+    foot:"3D DESIGN · ELECTRONICS · ROBOTICS", pos:"SAVED POSITIONS", save:"SAVE", pick:"PICK SLOT",
+    posHint:"Tap: go to saved position · SAVE: store the current position in a slot",
+    posHintSave:"Which slot should store the current position?", empty:"Empty", pp:"P", tp:"T",
+    connect:"CONNECT DEVICE", disconnect:"DISCONNECT", notConn:"Not connected", connecting:"Connecting…", conn:"Connected",
+    unsup:"This browser does not support Bluetooth. On Android use <b>Chrome</b>. On iPhone use the free <b>Bluefy</b> browser.",
+    tConn:"Connected: ", tFail:"Connection failed: ", tLost:"Connection lost", tSaved:"Position {n} saved",
+    tEmpty:"Slot {n} is empty. Tap SAVE first", tGo:"Moving to position {n}…", tArr:"Position {n} ✓", tWait:"Waiting for position from device…"
+  }
+};
+function store(k, v){ try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch(e) { return null; } }
+let lang = store("kl_lang") || ((navigator.language || "tr").toLowerCase().startsWith("tr") ? "tr" : "en");
+if (!TXT[lang]) lang = "tr";
+const T = k => TXT[lang][k];
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-t]").forEach(el => { el.textContent = T(el.dataset.t); });
+  document.querySelectorAll("[data-th]").forEach(el => { el.innerHTML = T(el.dataset.th); });
+  document.querySelectorAll("[data-lang]").forEach(b => b.classList.toggle("sel", b.dataset.lang === lang));
+  setUI(); renderSlots();
+}
+document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => { lang = b.dataset.lang; store("kl_lang", lang); applyLang(); });
 
 function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),1800); }
 if (!navigator.bluetooth) { $("unsupported").hidden = false; $("btnConn").disabled = true; }
@@ -180,7 +245,7 @@ $("btnConn").onclick = async () => {
   try {
     device = await navigator.bluetooth.requestDevice({ filters:[{ services:[SVC] }] });
     device.addEventListener("gattserverdisconnected", onDisconnect);
-    $("connTxt").textContent = "Bağlanıyor…";
+    $("connTxt").textContent = T("connecting");
     const server = await device.gatt.connect();
     const svc = await server.getPrimaryService(SVC);
     cmdChr = await svc.getCharacteristic(CMD);
@@ -188,27 +253,67 @@ $("btnConn").onclick = async () => {
     await stChr.startNotifications();
     stChr.addEventListener("characteristicvaluechanged", e => onStatus(e.target.value));
     connected = true; setUI();
-    toast("Bağlandı: " + (device.name || "cihaz"));
+    toast(T("tConn") + (device.name || "Kuralay Light"));
   } catch(e) {
-    if (e.name !== "NotFoundError") toast("Bağlanamadı: " + e.message);
+    if (e.name !== "NotFoundError") toast(T("tFail") + e.message);
     setUI();
   }
 };
-function onDisconnect(){ connected=false; cmdChr=null; queue=[]; joyPending=null; busy=false; joyEnd(); setUI(); toast("Bağlantı koptu"); }
+function onDisconnect(){
+  connected=false; cmdChr=null; queue=[]; joyPending=null; busy=false;
+  cancelGoto(); joyEnd(); panEst = tiltEst = null; setSaveMode(false); setUI(); toast(T("tLost"));
+}
 function setUI(){
   $("dot").classList.toggle("on", connected);
-  $("connTxt").textContent = connected ? (device.name || "Bağlı") : "Bağlı değil";
-  $("btnConn").textContent = connected ? "BAĞLANTIYI KES" : "CİHAZA BAĞLAN";
+  $("connTxt").textContent = connected ? (device.name || T("conn")) : T("notConn");
+  $("btnConn").textContent = connected ? T("disconnect") : T("connect");
   $("panel").classList.toggle("locked", !connected);
+}
+
+// ---- Konum tahmini: cihaz konumu 200 ms'de bir bildirir, arada gonderdigimiz hizdan hesaplariz
+const PAN_MIN = 0, PAN_MAX = 180, TILT_MIN = 35, TILT_MAX = 150, MAX_DPS = 90, LAG_S = 0.15;
+let panEst = null, tiltEst = null, estT = 0, lastX = 0, lastY = 0, moveT = 0;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+function integrate(){
+  const now = performance.now();
+  if (panEst !== null) {
+    const dt = (now - estT) / 1000, kx = lastX / 100, ky = lastY / 100;
+    panEst  = clamp(panEst  + Math.sign(kx) * kx * kx * MAX_DPS * dt, PAN_MIN, PAN_MAX);
+    tiltEst = clamp(tiltEst + Math.sign(ky) * ky * ky * MAX_DPS * dt, 30, TILT_MAX);
+  }
+  estT = now;
+  return now;
+}
+// Dikey alt sinir: mekanizma 35 derecenin altinda carpiyor; sinira yaklastikca yavasla, 35'te dur
+function limitY(y){
+  if (y < 0 && tiltEst !== null) {
+    const dist = tiltEst - TILT_MIN;
+    if (dist <= 0) return 0;
+    const ymax = Math.floor(100 * Math.sqrt(Math.min(1, dist / LAG_S / MAX_DPS)));
+    return -Math.min(-y, ymax);
+  }
+  return y;
+}
+function move(x, y){
+  const now = integrate();
+  y = limitY(y);
+  if (x || y) moveT = now;
+  lastX = x; lastY = y;
+  sendJoy(x, y);
+}
+function stopMove(){
+  integrate(); lastX = lastY = 0;
+  sendJoy(0,0); setTimeout(() => sendJoy(0,0), 80);
 }
 
 // ---- Durum (5 bayt): pan, tilt, led modu, cakar hizi, parlaklik
 function onStatus(dv){
   if (dv.byteLength < 4) return;
-  $("sPan").textContent = dv.getUint8(0);
-  $("sTilt").textContent = dv.getUint8(1);
-  const tv = dv.getUint8(1);   // durdugunda cihazdaki degeri al, hareket halinde guvenli olani (kucugu) kullan
-  tiltEst = (tiltEst === null || performance.now() - moveT > 600) ? tv : Math.min(tiltEst, tv);
+  const pv = dv.getUint8(0), tv = dv.getUint8(1);
+  $("sPan").textContent = pv;
+  $("sTilt").textContent = tv;
+  if (panEst === null || performance.now() - moveT > 600) { integrate(); panEst = pv; tiltEst = tv; }
+  else tiltEst = Math.min(tiltEst, tv);   // hareket halinde guvenli olani (kucugu) kullan
   ledMode = dv.getUint8(2); strobeSpeed = dv.getUint8(3);
   if (dv.byteLength >= 5 && !briDragging) { bri = dv.getUint8(4); renderBri(); }
   renderLed();
@@ -217,29 +322,6 @@ function onStatus(dv){
 // ---- Joystick
 const joy = $("joy"), knob = $("knob");
 let joyActive = false, jx = 0, jy = 0, joyTimer = null;
-
-// ---- Dikey alt sinir (sayfa tarafi): mekanizma 35 derecenin altinda carpiyor
-const TILT_LIMIT = 35, TILT_MARGIN = 0, LAG_S = 0.15, MAX_DPS = 90;
-let tiltEst = null, estT = 0, lastY = 0, moveT = 0;
-function clampY(y){
-  const now = performance.now();
-  if (tiltEst !== null) {
-    const k = lastY / 100;
-    tiltEst += Math.sign(k) * k * k * MAX_DPS * (now - estT) / 1000;   // cihazdaki hareketi tahmin et
-  }
-  estT = now;
-  if (y < 0 && tiltEst !== null) {
-    const dist = tiltEst - (TILT_LIMIT + TILT_MARGIN);
-    if (dist <= 0) y = 0;
-    else {
-      const ymax = Math.floor(100 * Math.sqrt(Math.min(1, dist / LAG_S / MAX_DPS)));  // sinira yaklastikca yavasla
-      y = -Math.min(-y, ymax);
-    }
-  }
-  if (y) moveT = now;
-  lastY = y;
-  return y;
-}
 function setKnob(dx,dy){ knob.style.transform = "translate(" + dx + "px," + dy + "px)"; }
 function joyMove(e){
   const r = joy.getBoundingClientRect();
@@ -255,21 +337,94 @@ function joyMove(e){
 }
 joy.addEventListener("pointerdown", e => {
   if (!connected) return;
+  cancelGoto();
   joy.setPointerCapture(e.pointerId); joyActive = true; joyMove(e);
-  sendJoy(jx, clampY(jy));
-  joyTimer = setInterval(() => sendJoy(jx, clampY(jy)), 60);   // cihaz 300 ms'de durur, 60 ms'de bir yenile
+  move(jx, jy);
+  joyTimer = setInterval(() => move(jx, jy), 60);   // cihaz 300 ms'de durur, 60 ms'de bir yenile
 });
 joy.addEventListener("pointermove", e => { if (joyActive) joyMove(e); });
 function joyEnd(){
   if (!joyActive) return;
-  joyActive = false; clearInterval(joyTimer); jx = jy = 0; lastY = 0; setKnob(0,0);
-  sendJoy(0,0); setTimeout(() => sendJoy(0,0), 80);
+  joyActive = false; clearInterval(joyTimer); jx = jy = 0; setKnob(0,0);
+  stopMove();
 }
 joy.addEventListener("pointerup", joyEnd);
 joy.addEventListener("pointercancel", joyEnd);
 joy.addEventListener("lostpointercapture", joyEnd);
 
-$("btnCenter").onclick = () => send([3]);
+$("btnCenter").onclick = () => {
+  cancelGoto(); send([3]);
+  if (panEst !== null) { integrate(); panEst = 90; tiltEst = 90; }
+};
+
+// ---- Kayitli konumlar (3 adet, telefonda saklanir)
+let slots = [null, null, null];
+try { const s = JSON.parse(store("kl_slots") || "null"); if (Array.isArray(s)) slots = [0,1,2].map(i => s[i] || null); } catch(e) {}
+let saveMode = false, go = null;
+function renderSlots(){
+  document.querySelectorAll("[data-p]").forEach(b => {
+    const i = +b.dataset.p, s = slots[i];
+    b.classList.toggle("empty", !s);
+    b.classList.toggle("going", !!go && go.i === i);
+    b.querySelector("small").textContent = s ? (T("pp") + " " + s.p + "° · " + T("tp") + " " + s.t + "°") : T("empty");
+  });
+  $("btnSave").textContent = saveMode ? T("pick") : T("save");
+  $("btnSave").classList.toggle("on", saveMode);
+  $("posCard").classList.toggle("saving", saveMode);
+  $("posHint").textContent = saveMode ? T("posHintSave") : T("posHint");
+}
+function setSaveMode(v){ saveMode = v; renderSlots(); }
+$("btnSave").onclick = () => setSaveMode(!saveMode);
+document.querySelectorAll("[data-p]").forEach(b => b.onclick = () => {
+  const i = +b.dataset.p, n = i + 1;
+  if (saveMode) {
+    if (panEst === null) { toast(T("tWait")); return; }
+    integrate();
+    slots[i] = { p: Math.round(panEst), t: Math.max(TILT_MIN, Math.round(tiltEst)) };
+    store("kl_slots", JSON.stringify(slots));
+    setSaveMode(false);
+    if (navigator.vibrate) navigator.vibrate([30, 40, 30]);
+    toast(T("tSaved").replace("{n}", n));
+  } else goTo(i);
+});
+
+const speedTo = err => {
+  if (Math.abs(err) < 0.6) return 0;
+  const v = clamp(err / 0.35, -MAX_DPS, MAX_DPS);
+  return Math.sign(v) * Math.max(1, Math.round(100 * Math.sqrt(Math.abs(v) / MAX_DPS)));
+};
+function goTo(i){
+  const s = slots[i], n = i + 1;
+  if (!s) { toast(T("tEmpty").replace("{n}", n)); return; }
+  if (panEst === null) { toast(T("tWait")); return; }
+  cancelGoto();
+  go = { i, p: s.p, t: Math.max(TILT_MIN, s.t), tries: 0, timer: null };
+  go.timer = setInterval(goStep, 60);
+  if (navigator.vibrate) navigator.vibrate(20);
+  toast(T("tGo").replace("{n}", n));
+  renderSlots();
+}
+function goStep(){
+  if (!go) return;
+  integrate();
+  const x = speedTo(go.p - panEst), y = speedTo(go.t - tiltEst);
+  if (x || y) { move(x, y); return; }
+  clearInterval(go.timer); go.timer = null;
+  stopMove();
+  setTimeout(goCheck, 900);   // durunca cihazin gercek konumu gelsin, gerekirse duzelt
+}
+function goCheck(){
+  if (!go || go.timer) return;
+  const e = Math.max(Math.abs(go.p - panEst), Math.abs(go.t - tiltEst));
+  if (e > 1.5 && ++go.tries < 3) { go.timer = setInterval(goStep, 60); return; }
+  toast(T("tArr").replace("{n}", go.i + 1));
+  go = null; renderSlots();
+}
+function cancelGoto(){
+  if (!go) return;
+  if (go.timer) { clearInterval(go.timer); stopMove(); }
+  go = null; renderSlots();
+}
 
 // ---- LED: kapali / acik / cakar + cakar hizi
 function renderLed(){
@@ -304,7 +459,7 @@ $("bri").addEventListener("input", e => {
 });
 $("bri").addEventListener("change", e => { briDragging = false; bri = +e.target.value; renderBri(); send([4, bri]); });
 
-renderLed(); renderBri();
+applyLang(); renderLed(); renderBri();
 </script>
 </body>
 </html>
